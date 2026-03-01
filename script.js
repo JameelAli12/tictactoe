@@ -5,7 +5,11 @@ const result = document.getElementById("result")
 const boxes = document.querySelectorAll(".box")
 const resetBtn = document.getElementById("reset")
 
-let turn = false;
+let playerChoice = prompt("Choose one: X or O").toUpperCase()
+while(playerChoice !== 'X' && playerChoice !== 'O') {
+    playerChoice = prompt('Please choose one of these: X or O').toUpperCase()
+}
+let turn = playerChoice === 'X' ? true : false;
 let board = ['','','','','','','','','']
 const winCombs = [
     [0,1,2],
@@ -22,6 +26,8 @@ let rounds = 0;
 let totalRounds = 5; //later add the user input logic
 let p1Score = 0;
 let p2Score = 0;
+let gameActive = true;
+
 
 function chooseWinner() {
     for(let i=0; i<winCombs.length; i++) {
@@ -34,45 +40,78 @@ function chooseWinner() {
             if(a === 'X') {
                 console.log('Player 1 Won')
                 p1Score++
-                rounds++
+                rounds++   
+                setTimeout(() => {      
+                    board = ['','','','','','','','','']
+                    boxes.forEach(box => {
+                        box.textContent = ''
+                        box.removeEventListener("click",playGame)
+                })
+                    
+                }, 1000);
+                result.textContent = 'YOU WON'
                 return;
             }
-            else {
+            else if(a==='O'){
                 console.log('Player 2 Won')
                 p2Score++
-                rounds++
+                rounds++         
+                setTimeout(() => {      
+                    board = ['','','','','','','','','']
+                    boxes.forEach(box => {
+                        box.textContent = ''
+                        box.removeEventListener("click",playGame)
+                })
+                    
+                }, 1000);
+                result.textContent = 'YOU LOST'
                 return;
             }
         }
     }
+    if(!board.includes('')) {
+            setTimeout(() => {      
+                    board = ['','','','','','','','','']
+                    boxes.forEach(box => {
+                        box.textContent = ''
+                        box.removeEventListener("click",playGame)
+                })
+                    
+                }, 1000);
+            result.textContent = 'DRAWN'
+            return;
+        }
 }
 
 function showScore() {
-    if(rounds === totalRounds) {
-        result.style.display = 'block'
-        return;
-    }
-    else {
-        result.style.display = 'none'
-    }
     round.textContent = rounds;
     player.textContent = p1Score;
     ai.textContent = p2Score;
 }
 
-function playGame(e) {
-    if(e.target.textContent !== '') return;
+function playGame() {
+    if(rounds === totalRounds) return;
+    if(this.textContent !== '') return;
     if(turn) {
-        e.target.textContent = 'X'
-        board[this.dataset.index] = e.target.textContent
+        this.textContent = 'X'
+        board[Number(this.dataset.index)] = this.textContent
     }
     else {
-        e.target.textContent = 'O'
-        board[this.dataset.index] = e.target.textContent
+        this.textContent = 'O'
+        board[Number(this.dataset.index)] = this.textContent
     }
     turn = !turn;
     chooseWinner()
     showScore()
+    if(p1Score > p2Score) {
+        result.textContent = 'Congrats, You have won the game!'
+    }
+    else if(p1Score < p2Score) {
+        result.textContent = 'Alas, You have lost the game!'
+    }
+    else {
+        result.textContent = "The match is drawn."
+    }
 }
 
 boxes.forEach(box => box.addEventListener("click",playGame));
@@ -86,4 +125,5 @@ resetBtn.addEventListener("click", () => {
     ai.textContent = 0;
     board = ['','','','','','','','','']
     boxes.forEach(box => box.textContent = '')
+    result.textContent = ''
 })
