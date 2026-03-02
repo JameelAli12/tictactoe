@@ -31,7 +31,7 @@ function chooseWinner() {
         let c = moves[winPatt[i][2]];
 
         if(a && a === b &&  b === c) {
-            if(a === 'X') {
+            if(a === playerChoice) {
                 console.log('won')
                 rounds++
                 p1Score++
@@ -88,12 +88,12 @@ function playGame() {
     
     if(this.textContent !== '') return;
     if(turn) {
-        this.textContent = 'X'
+        this.textContent = playerChoice
         moves[Number(this.dataset.index)] = this.textContent;
     }
     else {
         //const index = Math.floor(Math.random() * 8) + 1;
-        this.textContent = 'O'
+        this.textContent = aiChoice
         moves[Number(this.dataset.index)] = this.textContent;
     }
     turn = !turn
